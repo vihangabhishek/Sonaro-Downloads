@@ -17,7 +17,7 @@
         !/^v\d+\.\d+\.\d+$/.test(release.tag_name) || !Array.isArray(release.assets)) return;
     const allowed = asset => typeof asset.browser_download_url === "string" &&
       asset.browser_download_url.startsWith(prefix + release.tag_name + "/");
-    const apk = release.assets.find(asset => /^Sonaro.*arm64.*\.apk$/i.test(asset.name) && allowed(asset));
+    const apk = release.assets.find(asset => /^Sonaro.*(?:arm64|universal).*\.apk$/i.test(asset.name) && allowed(asset));
     if (!apk) return;
     $$("[data-apk]").forEach(a => a.href = apk.browser_download_url);
     $$(".release-tag").forEach(tag => tag.textContent = release.tag_name);
@@ -25,7 +25,13 @@
     if (meta) meta.textContent = release.tag_name + " · " + (apk.size / 1048576).toFixed(1) + " MB · Android 8.0+ · ARM64";
     const source = release.assets.find(asset => /^Sonaro.*Source\.zip$/i.test(asset.name) && allowed(asset));
     if (source) $$("[data-source]").forEach(a => a.href = source.browser_download_url);
-  }).catch(() => { /* Keep the signed v1.3.8 static fallback. */ });
+  }).catch(() => { /* Keep the signed v1.3.18 static fallback. */ });
+
+  const installDialog = $("#install-dialog");
+  $$("[data-open-install]").forEach(button => button.addEventListener("click", () => {
+    if (typeof installDialog?.showModal === "function") installDialog.showModal();
+    else location.hash = "install";
+  }));
 
   // Accessible mobile navigation with Escape, link selection and resize dismissal.
   const menu = $("#mobile-menu"), toggle = $(".menu-toggle");
